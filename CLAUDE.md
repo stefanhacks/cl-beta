@@ -1,4 +1,4 @@
-# pixi-claude-template
+# cl-beta
 
 Browser game client. Vite + TypeScript + Pixi.js (`pixi.js` is the only runtime dependency).
 
@@ -55,6 +55,7 @@ If `node_modules` is missing, install with `npm ci`. Run `npm run check` (`typec
 
 - `<repo>` below is the repository name, the same as this file's title.
 - The template repository (`pixi-claude-template`) has no Netlify site. Only projects made from it are deployed, each to its own site named `<repo>`. Config lives in `netlify.toml` (build `npm run build`, publish `dist`, Node 22).
+- This project's Netlify site is named `cl-beta0` (the name `cl-beta` was taken on Netlify), so preview and production links use `cl-beta0` in place of `<repo>`.
 - Deploys go through PRs: branch deploys are not enabled, so only PRs get a preview.
 - PR preview: `https://deploy-preview-<pr-number>--<repo>.netlify.app`
 - Production (builds from `main`): `https://<repo>.netlify.app`
