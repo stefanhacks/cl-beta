@@ -36,7 +36,7 @@ In WebGL 1, loop bounds had to be constants known at compile time. WebGL 2 (GLSL
 
 {{code 13-14}}
 
-`exp(v)` is *e* raised to `v`. With `v = -2.0 * dot(grid, grid)`, and `dot(grid, grid)` being the squared distance from the centre, this is a **Gaussian** bell curve: `1.0` at the centre, `exp(-2.0) ≈ 0.135` at the middle of each side of the square, and `exp(-4.0) ≈ 0.018` in the corners.
+`exp` was introduced in the Sunset sky tutorial. With `v = -2.0 * dot(grid, grid)` as its input, and `dot(grid, grid)` being the squared distance from the centre, this is a **Gaussian** bell curve: `1.0` at the centre, `exp(-2.0) ≈ 0.135` at the middle of each side of the square, and `exp(-4.0) ≈ 0.018` in the corners.
 
 The `mix` toggles between that curve and a flat `1.0`. A flat weight gives every sample an equal vote: a **box blur**. Gaussian weights let the centre dominate and fade out smoothly, which is how real out-of-focus light behaves, and they avoid the box blur's square look.
 

@@ -1,10 +1,10 @@
 uniform float uLanes;
 uniform float uSpeed;
 uniform float uTrail;
-uniform float uScene;
 
 const float TAU = 6.28318530718;
 const vec3 STREAK = vec3(0.75, 0.85, 1.0);
+const vec3 SPACE = vec3(0.0, 0.0, 0.03);
 
 highp float hash(highp float n) {
   return fract(sin(n) * 43758.5453);
@@ -23,6 +23,5 @@ void main() {
   float glow = step(0.0, behind) * max(1.0 - behind / trail, 0.0);
   float thin = step(abs(fract(around * uLanes) - 0.5), 0.1);
 
-  vec3 scene = texture(uTexture, vTextureCoord).rgb * uScene;
-  finalColor = vec4(scene + STREAK * glow * thin, 1.0);
+  finalColor = vec4(SPACE + STREAK * glow * thin, 1.0);
 }

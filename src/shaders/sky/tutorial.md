@@ -1,14 +1,14 @@
 ## What it does
 
-A generator, like Plasma: it ignores the scene and paints a blue sky, darker at the top and paler towards the horizon, with a cartoon cloud drifting across it.
+A generator, like Plasma: it ignores the scene and paints a sky that slowly goes through a day. Blue at noon, orange and purple as the sun sinks to the horizon, dark blue at night, and back again.
 
-The key idea is how the cloud is drawn. There's no image and no list of pixels to fill. Instead, each pixel asks one question: "how far am I from the edge of the shape?" A function that answers it is a **distance function**, and combining a few simple ones builds a complex shape. Most 2D shapes in shader-drawn UIs, icons and effects are built this way.
+The key idea is **keyframed colour**. A few fixed palettes (day, sunset, night) are written as constants, and a single number that changes over time decides how far between them the sky is. Games use this pattern for day–night cycles, damage flashes, weather and anything else that fades between looks.
 
 ## Try it
 
 {{controls}}
 
-**Cloud height** places the cloud's centre, from `0.00` (top of the screen) to `1.00` (bottom). **Softness** is how wide, in pixels, the blend between cloud and sky is.
+**Speed** is in whole days per second: at `0.030`, one full cycle takes about 33 seconds. **Time of day** shifts where in the cycle the sky is: `0.00` is noon, `0.25` sunset, `0.50` midnight, `0.75` sunrise. Set **Speed** to `0.000` to scrub through the day by hand.
 
 ## The code
 
@@ -16,59 +16,57 @@ The key idea is how the cloud is drawn. There's no image and no list of pixels t
 
 ## Line by line
 
-### The sky
+### The palettes
 
-{{code 15-17}}
+{{code 6-11}}
 
-`px` is the pixel's position in CSS pixels across the viewport, using the filtered area's size, `uOutputFrame.zw`. Working in pixels keeps the cloud round on any screen shape: Plasma's stretched blobs came from working in `0..1` on both axes.
+Each moment of the day is two colours: one for the top of the sky and one for the horizon. The horizon is always lighter or warmer, because looking towards it you look through much more air, which scatters more light.
 
-Line 17 is the whole sky: a `mix` from `ZENITH` (deep blue) to `HORIZON` (pale blue), driven by `uv.y`. Since `uv.y` is `0.0` at the top and `1.0` at the bottom, the colour fades down the screen. Real skies do the same, because looking towards the horizon you look through much more air.
+### Where in the day
 
-### Moving the cloud
+{{code 15-16}}
 
-{{code 19-22}}
+`cycle` counts days: it grows by **Speed** every second, starting from **Time of day**.
 
-`mod(a, b)` is the remainder of `a / b`. GLSL defines it as `a - b * floor(a / b)`, so for a positive `b` it always lands in `0.0` up to (not including) `b`, even when `a` is negative. As `uTime * uWind` grows, `x` climbs to the end of the range and then jumps back to the start: the cloud wraps around.
+Line 16 turns it into `dusk`, which goes `0.0 → 1.0 → 0.0` once per day: `0.0` at noon, `1.0` at midnight. `cos` gives `1.0` at the start of each turn of `TAU`, so `0.5 - 0.5 * cos(...)` starts at `0.0` and climbs to `1.0` half a turn later. It's the remap from the CRT tutorial, flipped. Because it goes back down smoothly, there's no jump from night to day: the sun rises again. `cycle` itself keeps growing forever, but `cos` doesn't care how many turns came before.
 
-The range, `travel`, is the screen width plus `4.0 * uCloudSize`, and line 21 subtracts `2.0 * uCloudSize`. That puts the wrap point off-screen on both sides. The cloud reaches `1.8` sizes left of its centre and `1.6` right of it (see the circles below), so a margin of `2.0` sizes hides the jump. `start` places the cloud in the middle of the screen when the shader starts.
+{{code 17-18}}
 
-A negative **Wind** works too, thanks to that definition of `mod`: the cloud drifts left and wraps to the right edge.
+Two fade amounts, each `0.0..1.0`. `toSunset` fades in while `dusk` goes from `0.2` to `0.5`; `toNight` while it goes from `0.55` to `0.85`. Below `0.2` the sky stays fully blue, which keeps the afternoon from turning orange too early. The small gap between the two ranges lets the sunset colours hold for a moment before night starts.
 
-### The shape
+### Blending
 
-{{code 10-12}}
+{{code 20-21}}
 
-The first function in this project besides the preamble's. GLSL functions look like C: return type, name, typed parameters. They have to be declared before they're used, which is why it sits above `main`.
+A **nested `mix`**: the inner one blends day towards sunset, and the outer one blends that result towards night. At noon both fades are `0.0` and the result is the day colour; at the peak of sunset `toSunset` is `1.0` and `toNight` still `0.0`; at midnight the outer `mix` returns the night colour whatever the inner one gave. Each new keyframe adds one more layer.
 
-`circle` returns a **signed distance**: negative inside the circle, `0.0` exactly on its edge, positive outside, in the same units as its inputs (pixels here). `length(point - centre)` is the distance to the centre; subtracting the radius moves zero onto the edge.
+{{code 22}}
 
-{{code 24-27}}
+The gradient from top to horizon, as in Grayscale's `mix`, but with `uv.y * uv.y` instead of `uv.y`. Squaring a `0..1` value keeps it small for longer: `0.5` becomes `0.25`. So the top colour covers most of the screen and the horizon colour gathers near the bottom, as it does in a real sky.
 
-The cloud is three circles: a big one in the middle and two smaller ones lower down on each side, all scaled by `uCloudSize`.
+### The sun
 
-`min` of two distances is the **union** of the shapes. A pixel is inside the result (negative) if it's inside either circle, and the distance to the combined edge is the smaller of the two.
+{{code 24-25}}
 
-`max` is the **intersection**: inside only if inside both. Line 27 intersects the cloud with a half-plane. `px.y - bottom` is negative above the line `y = bottom` and positive below it, so everything below it is cut off. That gives the flat base cartoon clouds usually have. Note that `y` grows downwards here.
+`px` is the position in pixels, using the filtered area's size, `uOutputFrame.zw`. Working in pixels keeps the sun round on any screen shape. The sun sits in the middle horizontally and moves down with `dusk`: near the top at noon, through the horizon (the bottom of the screen) when `dusk` is about `0.56`, and well below it by midnight. Its `y` keeps growing past `1.0`, so it simply moves off-screen.
 
-### Colouring it
+{{code 26}}
 
-{{code 29-30}}
+`exp(v)` is *e* raised to the power `v`. With `v` the negative distance from the sun divided by **Sun size**, `glow` is `1.0` at the sun's centre and drops by a factor of about 2.7 every **Sun size** pixels further out: bright in the middle, with a soft haze that fades but never quite reaches zero. This is an **exponential falloff**.
 
-`smoothstep(-uSoftness, uSoftness, d)` goes from `0.0` just inside the edge to `1.0` just outside, over `2 * uSoftness` pixels. `1.0 - ...` flips it so `cover` is `1.0` inside the cloud. The edges stay in that order (`-uSoftness` below `uSoftness`) because **Softness** can't go below `0.5`; at `0.0` both edges would be equal, which `smoothstep` doesn't allow.
+{{code 27-28}}
 
-Why blend at all? A hard `step(d, 0.0)` makes every edge pixel either sky or cloud, and curved edges turn into visible stair-steps. Blending across a pixel or two is a cheap form of **anti-aliasing**, and it's only possible because the distance function tells each pixel how close the edge is.
-
-The output alpha is `1.0`: the sky covers everything.
+The sun goes from pale yellow to orange over the same fade as the sky. It's *added* to the sky rather than mixed in, since it's light shining on top. Near the centre, the sum goes above `1.0`; the output is clamped to `0..1`, so the middle of the sun burns out to its brightest colour, as the sun does in a photo.
 
 ## Experiments
 
-- Set **Softness** to `40.0` px. The edge blend is now 80 px wide and the cloud turns into a soft, misty blob. Distance functions make blur-like edges almost free.
-- Set **Wind** to `-300` px/s and watch the cloud cross from right to left, leave the screen and come back on the other side.
-- Set **Cloud height** to `0.00`. The centre sits on the top edge; only the lower part and the flat base are visible.
-- Set **Cloud size** to `200` px and **Wind** to `0` px/s. The cloud stops in the middle, large enough to see where the three circles meet: the joins are sharp corners, a typical sign of `min`.
+- Set **Speed** to `0.000` and drag **Time of day** slowly from `0.00` to `0.50`. You'll pass through each keyframe in turn. The centre of the sun dips below the horizon at about `0.27`.
+- Compare **Time of day** `0.25` and `0.75`. They look identical: `cos` is symmetrical, so this sunrise is the sunset played backwards.
+- At **Time of day** `0.25`, set **Sun size** to `120` px. The glow covers the lower half of the screen and its centre burns out to pale yellow: the clamping at work.
+- Set **Speed** to `0.200`. A whole day takes 5 seconds, and you can watch the nested blend move through all three palettes.
 
 ## Going further
 
-- Remove the flat base: delete line 27. The bottom becomes three round bumps.
-- Add a fourth puff on top: `d = min(d, circle(px, centre + vec2(0.4, -0.6) * uCloudSize, 0.6 * uCloudSize));` after line 26.
-- Shade the underside: replace `CLOUD` on line 30 with `mix(CLOUD, vec3(0.8, 0.85, 0.95), smoothstep(centre.y - uCloudSize, centre.y + uCloudSize, px.y))`.
+- Let the sun set to one side: replace `0.5` on line 25 with `mix(0.3, 0.7, dusk)`.
+- Give the sun a solid disc inside its glow: after line 26, add `glow = max(glow, 1.0 - smoothstep(0.3 * uSunSize - 1.0, 0.3 * uSunSize + 1.0, length(px - sun)));`.
+- Longer nights: on line 16, wrap the right-hand side in `pow(..., 0.6)`. `dusk` now rises faster and stays near `1.0` longer. The base is never negative, so `pow` is safe here.

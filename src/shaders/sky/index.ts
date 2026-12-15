@@ -4,15 +4,12 @@ import tutorial from "./tutorial.md?raw";
 
 export const sky: ShaderPreset = {
   id: "sky",
-  name: "Sky",
+  name: "Sunset sky",
   fragment,
   tutorial,
   params: [
-    { uniform: "uCloudSize", label: "Cloud size", kind: "slider",
-      default: 70, min: 10, max: 200, step: 1, unit: "px" },
-    { uniform: "uCloudHeight", label: "Cloud height", kind: "slider", default: 0.3, min: 0, max: 1, step: 0.01 },
-    { uniform: "uWind", label: "Wind", kind: "slider", default: 60, min: -300, max: 300, step: 1, unit: "px/s" },
-    { uniform: "uSoftness", label: "Softness", kind: "slider",
-      default: 1.5, min: 0.5, max: 40, step: 0.5, unit: "px" },
+    { uniform: "uSpeed", label: "Speed", kind: "slider", default: 0.03, min: 0, max: 0.2, step: 0.005 },
+    { uniform: "uTimeOfDay", label: "Time of day", kind: "slider", default: 0.1, min: 0, max: 1, step: 0.01 },
+    { uniform: "uSunSize", label: "Sun size", kind: "slider", default: 30, min: 5, max: 120, step: 1, unit: "px" },
   ],
 };
