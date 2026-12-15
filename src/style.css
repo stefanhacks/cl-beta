@@ -1,8 +1,10 @@
 :root {
-  --menu-width: 200px;
-  --menu-bg: #141414;
-  --menu-fg: #cfcfcf;
-  --menu-accent: #3d7eff;
+  --panel-width: 200px;
+  --panel-bg: #141414;
+  --panel-fg: #cfcfcf;
+  --panel-border: #2a2a2a;
+  --accent: #3d7eff;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   color-scheme: dark;
   font-family: system-ui, sans-serif;
@@ -20,11 +22,19 @@ body {
   background: #1e1e1e;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 #app {
   display: grid;
-  grid-template-columns: var(--menu-width) 1fr;
+  grid-template-columns: var(--panel-width) minmax(0, 1fr);
   height: 100%;
   height: 100dvh;
+}
+
+#app.is-learning {
+  --panel-width: clamp(320px, 42%, 640px);
 }
 
 #viewport {
@@ -40,57 +50,31 @@ body {
   inset: 0;
 }
 
-#menu {
+/* Holds either the menu or the tutorial; each scrolls on its own so the menu keeps its position. */
+#panel {
+  display: flex;
+  flex-direction: column;
   min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--menu-bg);
-  border-right: 1px solid #2a2a2a;
+  overflow: hidden;
+  background: var(--panel-bg);
+  color: var(--panel-fg);
+  border-right: 1px solid var(--panel-border);
 }
 
-.menu-list {
-  list-style: none;
-  margin: 0;
-  padding: 8px;
-}
-
-.menu-list button {
-  width: 100%;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: var(--menu-fg);
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.menu-list button:hover {
-  background: #232323;
-}
-
-.menu-list button[aria-pressed="true"] {
-  background: var(--menu-accent);
-  color: #fff;
-}
-
-.menu-list button:focus-visible {
-  outline: 2px solid var(--menu-accent);
-  outline-offset: 1px;
-}
-
-/* Portrait / narrow: viewport on top, menu below it as a scrollable strip. */
+/* Portrait / narrow: viewport on top, panel below it. */
 @media (max-aspect-ratio: 1/1), (max-width: 600px) {
   #app {
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr minmax(0, 35%);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 35%);
   }
 
-  #menu {
+  #app.is-learning {
+    grid-template-rows: minmax(0, 40%) minmax(0, 1fr);
+  }
+
+  #panel {
     order: 1;
     border-right: 0;
-    border-top: 1px solid #2a2a2a;
+    border-top: 1px solid var(--panel-border);
   }
 }
