@@ -115,6 +115,10 @@ What each tutorial already teaches. Build on these, don't repeat them, and add a
 | Pixelate | pixel coordinates, `floor` and cell indices, sampling cell centres, `step`, `min`, branchless logic |
 | CRT | remapping -1..1 → 0..1, `smoothstep` and its edge rule, `length` distance from centre, stacking multipliers, aspect-squashed distance, aliasing |
 | Plasma | generators (ignoring the input), summing waves, `length` for rings, cosine palettes, aspect-ratio correction |
+| Sky | working in pixels via `uOutputFrame.zw`, user-defined functions, signed distance functions, `min` union / `max` intersection, `mod` wrapping, `smoothstep` anti-aliasing |
+| Blur | `for` loops (uniform bounds in GLSL ES 3.00), `int()` / `float()` conversion, weighted averages, Gaussian weights with `exp`, box vs Gaussian, undersampling, why premultiplied alpha averages correctly |
+| Warp speed | polar coordinates with `atan`, angular cells, `fract`-of-`sin` hashes, `highp` vs Pixi's default `mediump`, additive glow |
+| Toon water | cellular (Worley/Voronoi) noise, 3 × 3 neighbour search, branchless two-smallest tracking, domain warping, hard `step` bands for toon shading |
 
 ## 7. Verify before pushing
 

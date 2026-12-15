@@ -17,7 +17,8 @@ void main() {
   vec3 sky = mix(ZENITH, HORIZON, uv.y);
 
   float travel = uOutputFrame.z + 4.0 * uCloudSize;
-  float x = mod(uTime * uWind, travel) - 2.0 * uCloudSize;
+  float start = 0.5 * travel;
+  float x = mod(start + uTime * uWind, travel) - 2.0 * uCloudSize;
   vec2 centre = vec2(x, uCloudHeight * uOutputFrame.w);
 
   float d = circle(px, centre, uCloudSize);
