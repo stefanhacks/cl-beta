@@ -73,6 +73,10 @@ If `node_modules` is missing, install with `npm ci`. Run `npm run check` (`typec
 - In the template repository there are no Netlify links. The header's first line is the task name alone, or `https://github.com/stefanhacks/pixi-claude-template` with no working branch, and the merge check skips the deploy preview (conflicts and `npm run check` only).
 - If the user pastes a failed build log, find the cause first, then fix it.
 
+## Shaders and tutorials
+
+- Adding or editing a shader, its controls or its tutorial (`src/shaders/<name>/`) follows `.claude/skills/add-shader/SKILL.md`. Read it first; it holds the file layout, GLSL rules, tutorial format and voice, the concept index, and the verification steps.
+
 ## Working rules
 
 - Show only changed code unless asked for the full file. Flag risks: performance, breaking changes, browser compatibility.
