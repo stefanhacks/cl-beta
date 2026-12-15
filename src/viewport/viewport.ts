@@ -1,4 +1,5 @@
 import { Application, Color, Container, Graphics } from "pixi.js";
+import { createShader } from "../shaders/createShader";
 import type { ShaderInstance, ShaderPreset } from "../shaders/types";
 
 const TILE_SIZE = 48;
@@ -35,19 +36,20 @@ export const createViewport = (app: Application) => {
     }
   };
 
-  let current: ShaderInstance = { filter: null };
+  let current: ShaderInstance | null = null;
   let elapsed = 0;
 
-  const setShader = (preset: ShaderPreset) => {
-    current.filter?.destroy();
-    current = preset.create();
-    scene.filters = current.filter ? [current.filter] : [];
+  const setShader = (preset: ShaderPreset): ShaderInstance => {
+    current?.filter.destroy();
+    current = createShader(preset);
+    scene.filters = [current.filter];
     elapsed = 0;
+    return current;
   };
 
   app.ticker.add((ticker) => {
     elapsed += ticker.deltaMS / 1000;
-    current.update?.(elapsed);
+    current?.update(elapsed);
 
     const { width, height } = app.screen;
     const radius = Math.min(width, height) * 0.3;

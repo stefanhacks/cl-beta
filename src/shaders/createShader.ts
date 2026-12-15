@@ -1,47 +1,43 @@
 import { Filter, GlProgram, UniformGroup, defaultFilterVert } from "pixi.js";
-import type { ShaderInstance } from "./types";
+import preamble from "./preamble.glsl?raw";
+import type { ShaderInstance, ShaderPreset } from "./types";
+
+export { preamble };
+
+interface FloatUniform {
+  value: number;
+  type: "f32";
+}
 
 /**
- * Declarations every preset fragment can rely on. Pixi's GlProgram adds the
- * `#version 300 es` and precision headers itself.
- * - `uInputSize`: xy = input texture size in px, zw = 1 / size.
- * - `uOutputFrame`: zw = size of the filtered area in px.
- * - `uInputClamp`: valid uv range of the input texture (it is pooled, so it can be larger).
- * The two uniforms shared with Pixi's default vertex shader must be `highp` to match it, or the program won't link.
- * - `screenUv()`: 0..1 across the filtered area, independent of texture pooling.
+ * Compiles a preset into a WebGL filter. `uInputSize` and `uOutputFrame` are declared `highp` in the
+ * preamble because Pixi's default filter vertex shader uses them at that precision; a mismatch fails to link.
  */
-const PREAMBLE = `
-in vec2 vTextureCoord;
-out vec4 finalColor;
+export const createShader = (preset: ShaderPreset): ShaderInstance => {
+  const structure: Record<string, FloatUniform> = { uTime: { value: 0, type: "f32" } };
+  preset.params.forEach((param) => {
+    structure[param.uniform] = { value: param.default, type: "f32" };
+  });
 
-uniform sampler2D uTexture;
-uniform highp vec4 uInputSize;
-uniform highp vec4 uOutputFrame;
-uniform vec4 uInputClamp;
-uniform float uTime;
+  const uniforms = new UniformGroup(structure);
+  const values: Record<string, number> = uniforms.uniforms;
 
-vec2 screenUv() {
-  return vTextureCoord * uInputSize.xy / uOutputFrame.zw;
-}
-
-vec4 sampleClamped(vec2 uv) {
-  return texture(uTexture, clamp(uv, uInputClamp.xy, uInputClamp.zw));
-}
-`;
-
-/** Builds a WebGL filter from a fragment body. `uTime` is driven by `update`. */
-export const createShader = (name: string, fragment: string): ShaderInstance => {
-  const timeUniforms = new UniformGroup({ uTime: { value: 0, type: "f32" } });
-
+  const fragment = `${preamble}\n${preset.fragment}`;
   const filter = new Filter({
-    glProgram: GlProgram.from({ vertex: defaultFilterVert, fragment: PREAMBLE + fragment, name }),
-    resources: { timeUniforms },
+    glProgram: GlProgram.from({ vertex: defaultFilterVert, fragment, name: preset.id }),
+    resources: { uniforms },
   });
 
   return {
     filter,
     update: (seconds) => {
-      timeUniforms.uniforms.uTime = seconds;
+      values.uTime = seconds;
+    },
+    getParam: (uniform) => values[uniform],
+    setParam: (uniform, value) => {
+      if (uniform in values) {
+        values[uniform] = value;
+      }
     },
   };
 };

@@ -1,10 +1,13 @@
 import "./style.css";
 import { Application } from "pixi.js";
-import { SHADER_PRESETS } from "./shaders/presets";
-import { createMenu } from "./ui/menu";
-import { createViewport } from "./ui/viewport";
+import { createMenu } from "./menu/menu";
+import { SHADER_PRESETS } from "./shaders";
+import type { ShaderInstance, ShaderPreset } from "./shaders/types";
+import { createTutorialView } from "./tutorial/tutorialView";
+import { createViewport } from "./viewport/viewport";
 
 const MAX_RESOLUTION = 2;
+const LEARN_SUFFIX = "/learn";
 
 const getElement = (id: string) => {
   const element = document.getElementById(id);
@@ -14,6 +17,8 @@ const getElement = (id: string) => {
   return element;
 };
 
+const appElement = getElement("app");
+const panelElement = getElement("panel");
 const viewportElement = getElement("viewport");
 const app = new Application();
 
@@ -27,14 +32,60 @@ await app.init({
 });
 
 viewportElement.appendChild(app.canvas);
+// `resizeTo` only listens to window resizes; the panel also resizes the viewport when the tutorial opens.
+new ResizeObserver(() => app.queueResize()).observe(viewportElement);
 
 const viewport = createViewport(app);
-const menu = createMenu(getElement("menu"), SHADER_PRESETS, viewport.setShader);
 
-const selectFromHash = () => {
-  const id = location.hash.slice(1);
-  menu.select(SHADER_PRESETS.some((preset) => preset.id === id) ? id : SHADER_PRESETS[0].id);
+let active: { preset: ShaderPreset; instance: ShaderInstance } | null = null;
+let learning = false;
+
+const updateHash = () => {
+  if (active) {
+    history.replaceState(null, "", `#${active.preset.id}${learning ? LEARN_SUFFIX : ""}`);
+  }
 };
 
-window.addEventListener("hashchange", selectFromHash);
-selectFromHash();
+const setLearning = (value: boolean) => {
+  if (!active || value === learning) {
+    return;
+  }
+
+  learning = value;
+  appElement.classList.toggle("is-learning", learning);
+  menu.setVisible(!learning);
+
+  if (learning) {
+    tutorial.show(active.preset, active.instance);
+  } else {
+    tutorial.hide();
+    menu.focusLearn();
+  }
+  updateHash();
+};
+
+const tutorial = createTutorialView(panelElement, () => setLearning(false));
+
+const menu = createMenu(panelElement, SHADER_PRESETS, {
+  onSelect: (preset) => {
+    active = { preset, instance: viewport.setShader(preset) };
+    if (learning) {
+      tutorial.show(preset, active.instance);
+    }
+    updateHash();
+  },
+  onLearn: () => setLearning(true),
+});
+
+/** `#<preset-id>` selects a preset, `#<preset-id>/learn` also opens its tutorial. */
+const applyHash = () => {
+  const hash = location.hash.slice(1);
+  const wantsLearn = hash.endsWith(LEARN_SUFFIX);
+  const id = wantsLearn ? hash.slice(0, -LEARN_SUFFIX.length) : hash;
+
+  menu.select(SHADER_PRESETS.some((preset) => preset.id === id) ? id : SHADER_PRESETS[0].id);
+  setLearning(wantsLearn);
+};
+
+window.addEventListener("hashchange", applyHash);
+applyHash();

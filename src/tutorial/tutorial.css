@@ -1,0 +1,251 @@
+.tutorial {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.tutorial-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 10px 12px 10px 20px;
+  background: var(--panel-bg);
+  border-bottom: 1px solid var(--panel-border);
+}
+
+.tutorial-kicker {
+  grid-column: 1;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tutorial-title {
+  grid-column: 1;
+  margin: 0;
+  color: #fff;
+  font-size: 18px;
+}
+
+.tutorial-close {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--panel-fg);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tutorial-close:hover {
+  background: #232323;
+  color: #fff;
+}
+
+.tutorial button:focus-visible,
+.tutorial input:focus-visible,
+.tutorial summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.tutorial-body {
+  max-width: 68ch;
+  padding: 4px 20px 40px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.tutorial-body h3 {
+  margin: 28px 0 8px;
+  color: #fff;
+  font-size: 16px;
+}
+
+.tutorial-body h4 {
+  margin: 20px 0 6px;
+  color: #fff;
+  font-size: 15px;
+}
+
+.tutorial-body p,
+.tutorial-body ul {
+  margin: 0 0 12px;
+}
+
+.tutorial-body ul {
+  padding-left: 20px;
+}
+
+.tutorial-body li {
+  margin-bottom: 6px;
+}
+
+.tutorial-body strong {
+  color: #fff;
+}
+
+.tutorial-body :not(pre) > code {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #232323;
+  color: #e6e6e6;
+  font-family: var(--mono);
+  font-size: 0.88em;
+}
+
+.tutorial-note {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  background: #1b1f29;
+}
+
+.tutorial-error {
+  padding: 8px 12px;
+  border: 1px solid #b33;
+  color: #f88;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+/* Code */
+
+.code-figure {
+  margin: 0 0 14px;
+}
+
+.code-figure figcaption {
+  color: #888;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.code {
+  margin: 4px 0 14px;
+  padding: 10px 0;
+  overflow-x: auto;
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  background: #0d0d0d;
+  color: #d4d4d4;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+  tab-size: 2;
+}
+
+.code-figure .code {
+  margin: 4px 0 0;
+}
+
+.code code {
+  display: block;
+  min-width: max-content;
+}
+
+.code-line {
+  display: block;
+  padding: 0 12px;
+}
+
+.code.numbered .code-line::before {
+  content: attr(data-line);
+  display: inline-block;
+  width: 2ch;
+  margin-right: 14px;
+  color: #555;
+  text-align: right;
+  user-select: none;
+}
+
+.tok-comment { color: #6a9955; }
+.tok-number { color: #b5cea8; }
+.tok-type { color: #4ec9b0; }
+.tok-keyword { color: #c586c0; }
+.tok-builtin { color: #dcdcaa; }
+.tok-uniform { color: #9cdcfe; font-weight: 600; }
+
+.tutorial-preamble {
+  margin-top: 28px;
+  border-top: 1px solid var(--panel-border);
+  padding-top: 12px;
+}
+
+.tutorial-preamble summary {
+  margin-bottom: 8px;
+  color: #aaa;
+  cursor: pointer;
+}
+
+/* Controls */
+
+.controls {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 16px;
+  padding: 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 6px;
+  background: #1a1a1a;
+}
+
+.control {
+  display: grid;
+  grid-template-columns: minmax(80px, 9em) minmax(0, 1fr) 5.5em;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+}
+
+.control input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.control output {
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 13px;
+  text-align: right;
+}
+
+.control-toggle {
+  grid-template-columns: auto 1fr;
+  justify-content: start;
+  cursor: pointer;
+}
+
+.control-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.controls-reset {
+  justify-self: end;
+  padding: 4px 12px;
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  background: none;
+  color: var(--panel-fg);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.controls-reset:hover {
+  background: #232323;
+}
